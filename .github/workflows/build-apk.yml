@@ -19,8 +19,11 @@ jobs:
         with:
           node-version: 20
 
-      - name: Install capacitor cli
-        run: npm install -g @capacitor/cli
+      - name: Init package.json & install Capacitor deps
+        run: |
+          npm init -y
+          npm install @capacitor/core@^6.2.0
+          npm install --save-dev @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -32,9 +35,9 @@ jobs:
         uses: android-actions/setup-android@v3
         with:
           accept-android-sdk-licenses: true
-          packages: platform-tools # 关键：移除已废弃的 tools
+          packages: platform-tools platforms;android-34 build-tools;34.0.0
 
-      - name: Capacitor prepare
+      - name: Capacitor init & add platform
         run: |
           npx cap init mingruis-miya com.mingruis.miya --web-dir=.
           npx cap add android
@@ -43,6 +46,7 @@ jobs:
       - name: Build APK
         run: |
           cd android
+          chmod +x gradlew
           ./gradlew assembleRelease
 
       - name: Upload APK
