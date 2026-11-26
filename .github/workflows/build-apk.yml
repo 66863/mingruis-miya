@@ -19,11 +19,13 @@ jobs:
         with:
           node-version: 20
 
-      - name: Init package.json & install Capacitor deps
+      - name: Move static web files into www & install Capacitor deps
         run: |
+          mkdir -p www
+          mv index.html manifest.json sw.js css img js1 js2 www/
           npm init -y
-          npm install @capacitor/core@^6.2.0
-          npm install --save-dev @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0
+          npm install --no-audit --no-fund @capacitor/core@^6.2.0
+          npm install --save-dev --no-audit --no-fund @capacitor/cli@^6.2.0 @capacitor/android@^6.2.0
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -39,7 +41,7 @@ jobs:
 
       - name: Capacitor init & add platform
         run: |
-          npx cap init mingruis-miya com.mingruis.miya --web-dir=.
+          npx cap init mingruis-miya com.mingruis.miya --web-dir=www
           npx cap add android
           npx cap sync android
 
